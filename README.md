@@ -56,9 +56,21 @@ thickens. Where it stands in the forest can change as bigger sessions arrive.
 ## Install
 
 ```bash
-uv tool install .        # or: pipx install .
-clickdust landscape --demo --open     # look first; records nothing
+pip install clickdust                 # or: pipx install clickdust / uv tool install clickdust
+uvx clickdust landscape --demo --open # try it without installing; records nothing
 ```
+
+From source: `uv tool install git+https://github.com/sanketsans/clickdust`.
+A live example, grown from the author's own sessions: <https://sanketsans.github.io/grove/>.
+
+## What it needs from your computer
+
+| Needs | Permission | What happens without it |
+|---|---|---|
+| **Claude Code logs** (`~/.claude/projects`, or `CLAUDE_CONFIG_DIR`) | None. They are ordinary files in your home folder, so there is no prompt and it works right after install. | No trees. clickdust has nothing else to grow them from. |
+| **Keys and pointer** | **macOS asks once:** *System Settings → Privacy & Security → Input Monitoring*, for the terminal app you start clickdust from. The OS does not allow a program to grant this to itself, so `clickdust doctor --request` shows the prompt and you click Allow. | Trees and the gold mountains still work. The typing mountain, ground leaves and sun flares stay empty, and a message's red leaves are sized by its length instead of by what you typed. |
+
+Only Claude Code sessions are read. Chats in the Claude app or claude.ai, and Cowork sessions, are not.
 
 ## Start
 
@@ -74,7 +86,7 @@ clickdust landscape --demo --open     # look first; records nothing
 setting). clickdust copies the numbers every 15 minutes while it runs, and whenever you run
 `landscape`, `publish` or `harvest`. Recording does not restart after a reboot or logout.
 
-**Upgrading:** `clickdust stop && uv tool install --reinstall . && clickdust start`
+**Upgrading:** `clickdust stop && pip install -U clickdust && clickdust start`
 
 | Option | Effect |
 |---|---|
