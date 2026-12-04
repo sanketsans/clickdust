@@ -155,7 +155,10 @@ def publish(args) -> int:
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     if args.command in ("start", "run") and doctor.permission_missing():
-        print(f"Warning: macOS may record nothing yet.\n{doctor.PERMISSION_HINT}", file=sys.stderr)
+        if args.command == "start" and not (args.no_keys and args.no_trail) and not doctor.request_permission():
+            print(doctor.ASK_NOTE, file=sys.stderr)
+        else:
+            print(f"Warning: macOS may record nothing yet.\n{doctor.PERMISSION_HINT}", file=sys.stderr)
     if args.command == "start":
         return daemon.start(trail=not args.no_trail, keys=not args.no_keys, sessions=not args.no_claude)
     if args.command == "run":

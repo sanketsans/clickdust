@@ -26,6 +26,27 @@ def permission_missing() -> bool:
         return False
 
 
+def request_permission() -> bool:
+    """Show macOS's own Input Monitoring prompt. True if access is already granted."""
+    if sys.platform != "darwin":
+        return True
+    try:
+        import Quartz
+
+        return bool(Quartz.CGRequestListenEventAccess())
+    except Exception:
+        return False
+
+
+ASK_NOTE = (
+    "clickdust needs your OK to count key presses and pointer movement (it never reads what you type).\n"
+    "A macOS prompt should be open now: click Allow, or enable your terminal app in\n"
+    "System Settings > Privacy & Security > Input Monitoring. Then quit and reopen the terminal and run:\n"
+    "  clickdust stop && clickdust start\n"
+    "Until then only your Claude Code sessions are recorded."
+)
+
+
 def secure_input_holder():
     """The app that has switched on macOS Secure Input (which hides all key presses), or None."""
     if sys.platform != "darwin":

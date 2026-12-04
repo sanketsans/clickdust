@@ -535,3 +535,16 @@ def test_autopublish_commits_only_the_forest_folder_and_pushes(tmp_path):
     assert cli.main(["autopublish", "--site", str(web), "--branch", "master"]) == 0  # nothing new: no second commit
     assert sh("git", "rev-parse", "HEAD", cwd=web) == head
     assert cli.main(["autopublish", "--site", str(web), "--branch", "pages"]) == 1  # wrong branch: refuses
+
+
+def test_start_asks_macos_for_permission_when_it_is_missing(monkeypatch, capsys):
+    from clickdust import daemon, doctor
+    asked = []
+    monkeypatch.setattr(doctor, "permission_missing", lambda: True)
+    monkeypatch.setattr(doctor, "request_permission", lambda: asked.append(1) or False)
+    monkeypatch.setattr(daemon, "start", lambda **kw: 0)
+    assert cli.main(["start"]) == 0
+    assert asked and "click Allow" in capsys.readouterr().err
+    asked.clear()
+    assert cli.main(["start", "--no-keys", "--no-trail"]) == 0  # listening to nothing, so nothing to ask for
+    assert not asked
