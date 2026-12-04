@@ -24,7 +24,7 @@ PASTE_CAP = 2000  # characters; a longer message is mostly pasted material
 HUMAN_SOURCES = ("typed", "queued", "suggestion_accepted")
 # blocks the app puts into a message that the person did not type
 INJECTED = re.compile(
-    r"<(pasted_content|system-reminder|command-[a-z]+|local-command-[a-z]+)\b.*?</\1[^>]*>", re.S
+    r"<(pasted_content|system-reminder|command-[a-z]+|local-command-[a-z]+|bash-[a-z]+)\b.*?</\1[^>]*>", re.S
 )
 
 
@@ -55,7 +55,19 @@ def _typed_by_a_person(record) -> bool:
         return False
     origin = record.get("origin")
     kind = origin.get("kind") if isinstance(origin, dict) else None
-    return kind == "human" or (kind is None and record.get("promptSource") in HUMAN_SOURCES)
+    if kind == "human" or (kind is None and record.get("promptSource") in HUMAN_SOURCES):
+        return True
+    if kind is None and record.get("promptSource") is None:
+        # older Claude Code versions wrote neither field: a plain user record with text is a prompt
+        return not record.get("isMeta") and _length(record) > 0 and not _interrupted(record)
+    return False
+
+
+def _interrupted(record) -> bool:
+    content = (record.get("message") or {}).get("content")
+    if isinstance(content, list):
+        content = " ".join(b.get("text", "") for b in content if isinstance(b, dict))
+    return isinstance(content, str) and content.lstrip().startswith("[Request interrupted")
 
 
 def _length(record) -> int:
@@ -130,3 +142,18 @@ def harvest(store: Store, root: Optional[Path] = None) -> int:
             continue
         store.add_claude(found.messages, found.replies, found.events, (key, size, mtime))
     return store.claude_totals()[1] - before
+
+
+def explain(root: Optional[Path] = None) -> str:
+    """Say what was looked for and found, so an empty forest has a reason."""
+    root = root or logs_root()
+    if not root.is_dir():
+        return (f"No Claude Code logs at {root}. Claude Code writes them there when you use it in a terminal, "
+                "VS Code or the desktop app's Code tab. Chats in the Claude app or claude.ai, and Cowork, are not "
+                "logged there. If yours live elsewhere, set CLAUDE_CONFIG_DIR.")
+    files = [p for p in root.rglob("*.jsonl")]
+    if not files:
+        return f"{root} exists but holds no session logs yet. Use Claude Code once, then run this again."
+    return (f"Found {len(files):,} log files in {root}, but no messages typed by a person in them. "
+            "Please open an issue at https://github.com/sanketsans/clickdust/issues and mention your Claude Code "
+            "version (claude --version).")

@@ -3,9 +3,20 @@
 Your Claude Code sessions grow an ink forest: a tree for each session, a new scene each month.
 Drag the sun to travel through the year.
 
-![A month of sessions as a maple forest](docs/forest.png)
+![A month of sessions as a maple forest](https://raw.githubusercontent.com/sanketsans/clickdust/main/docs/forest.png)
 
 *All pictures here use made-up data (`clickdust landscape --demo`).*
+
+## Quick start
+
+```bash
+pip install clickdust        # or: pipx install clickdust / uv tool install clickdust
+clickdust start              # 1. start recording first (macOS asks once for Input Monitoring: click Allow)
+clickdust landscape --open   # 2. then build your forest and open it in the browser
+```
+
+Just want to look first? `clickdust landscape --demo --open` uses made-up data and records nothing.
+Run `clickdust` with no arguments any time for this guide.
 
 ## How to read it
 
@@ -34,7 +45,7 @@ it is the length of the message (long pastes capped at 2,000).
 
 ## Explore
 
-![One tree with its history](docs/tree.png)
+![One tree with its history](https://raw.githubusercontent.com/sanketsans/clickdust/main/docs/tree.png)
 
 Growth never moves what is already there: a tree keeps its shape as messages arrive, and its wood
 thickens. Where it stands in the forest can change as bigger sessions arrive.
@@ -51,12 +62,11 @@ thickens. Where it stands in the forest can change as bigger sessions arrive.
 
 **Auto** shows ink by day and dusk by night. **Sound** plays a tree: ticks for your leaves, notes for Claude's.
 
-![The same month at dusk](docs/dusk.png)
+![The same month at dusk](https://raw.githubusercontent.com/sanketsans/clickdust/main/docs/dusk.png)
 
 ## Install
 
 ```bash
-pip install clickdust                 # or: pipx install clickdust / uv tool install clickdust
 uvx clickdust landscape --demo --open # try it without installing; records nothing
 ```
 
@@ -70,17 +80,16 @@ A live example, grown from the author's own sessions: <https://sanketsans.github
 | **Claude Code logs** (`~/.claude/projects`, or `CLAUDE_CONFIG_DIR`) | None. They are ordinary files in your home folder, so there is no prompt and it works right after install. | No trees. clickdust has nothing else to grow them from. |
 | **Keys and pointer** | **macOS asks once:** *System Settings → Privacy & Security → Input Monitoring*, for the terminal app you start clickdust from. The OS does not allow a program to grant this to itself, so `clickdust start` (or `clickdust doctor --request`) shows the prompt and you click Allow, then reopen the terminal and run `clickdust stop && clickdust start`. | Trees and the gold mountains still work. The typing mountain, ground leaves and sun flares stay empty, and a message's red leaves are sized by its length instead of by what you typed. |
 
-Only Claude Code sessions are read. Chats in the Claude app or claude.ai, and Cowork sessions, are not.
+Only Claude Code sessions are read (terminal, VS Code, or the desktop app's Code tab). Chats in the Claude app or claude.ai, and Cowork sessions, are not. If it says it found no sessions, `clickdust status` tells you which folder it looked in.
 
 ## Start
 
 | Step | Command | |
 |---|---|---|
-| 1 | `clickdust landscape --open` | trees from your existing Claude Code logs, straight away |
-| 2 | `clickdust doctor --request` | allow your terminal under *System Settings → Privacy & Security → Input Monitoring*, then reopen it |
-| 3 | `clickdust probe` | 30-second live test; says why anything is missing, saves nothing |
-| 4 | `clickdust start` | record keys and pointer, and keep saving session numbers |
-| 5 | `clickdust status` | today's counts and how many trees are saved |
+| 1 | `clickdust start` | record keys and pointer, and keep saving session numbers (macOS asks for Input Monitoring once) |
+| 2 | `clickdust landscape --open` | build your forest and open it; trees appear from your existing Claude Code logs straight away |
+| 3 | `clickdust status` | is it recording, today's counts and how many trees are saved |
+| 4 | `clickdust probe` | only if something looks empty: a 30-second live test that says why |
 
 **Keep it running.** Claude Code deletes session logs after 30 days (its `cleanupPeriodDays`
 setting). clickdust copies the numbers every 15 minutes while it runs, and whenever you run

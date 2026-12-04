@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "clickdust"
-version = "0.4.1"
+version = "0.4.2"
 description = "Your Claude Code sessions grow an ink forest: a tree each session, a forest each month. Local-first."
 readme = "README.md"
 license = "MIT"

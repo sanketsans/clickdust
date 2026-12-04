@@ -29,7 +29,7 @@ def parse_day(text: str) -> date:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="clickdust", description="Your Claude Code sessions grow an ink forest.")
     parser.add_argument("--version", action="version", version=__version__)
-    commands = parser.add_subparsers(dest="command", required=True)
+    commands = parser.add_subparsers(dest="command")
 
     for name, text in (("start", "record in the background"), ("run", "record in this terminal")):
         sub = commands.add_parser(name, help=text)
@@ -108,7 +108,10 @@ def landscape(args) -> int:
     finally:
         store.close()
     if not months:
-        print("Nothing to draw yet. Use Claude Code, or check the tracker: clickdust status", file=sys.stderr)
+        print("Nothing to draw yet.", file=sys.stderr)
+        if not args.no_claude:
+            print(claude.explain(), file=sys.stderr)
+        print("To see what it looks like first: clickdust landscape --demo --open", file=sys.stderr)
         return 1
     default = paths.home() / ("forest-demo.html" if args.demo else "forest.html")
     page = site.write_page(args.out or default, months, south=args.south, trees=args.trees)
@@ -152,15 +155,42 @@ def publish(args) -> int:
     return 0
 
 
+GUIDE = """clickdust: your Claude Code sessions grow an ink forest.
+
+  1. clickdust start                      record in the background (macOS asks once for Input Monitoring)
+  2. clickdust landscape --open           build your forest and open it in the browser
+  3. clickdust landscape --demo --open    just look first, with made-up data
+
+  clickdust status      is it recording, and what has been saved
+  clickdust publish     put the forest on your website:  clickdust publish --help
+  clickdust --help      every command
+
+Docs: https://github.com/sanketsans/clickdust
+"""
+
+NEXT_STEPS = """
+Next: open your forest any time with
+  clickdust landscape --open
+Check on it with  clickdust status   Stop with  clickdust stop"""
+
+
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command is None:
+        print(GUIDE)
+        return 0
     if args.command in ("start", "run") and doctor.permission_missing():
         if args.command == "start" and not (args.no_keys and args.no_trail) and not doctor.request_permission():
             print(doctor.ASK_NOTE, file=sys.stderr)
         else:
             print(f"Warning: macOS may record nothing yet.\n{doctor.PERMISSION_HINT}", file=sys.stderr)
     if args.command == "start":
-        return daemon.start(trail=not args.no_trail, keys=not args.no_keys, sessions=not args.no_claude)
+        code = daemon.start(trail=not args.no_trail, keys=not args.no_keys, sessions=not args.no_claude)
+        if code == 0:
+            if not args.no_claude and not any(claude.logs_root().rglob("*.jsonl")):
+                print("\nNote: " + claude.explain())
+            print(NEXT_STEPS)
+        return code
     if args.command == "run":
         return tracker.run(trail=not args.no_trail, keys=not args.no_keys, sessions=not args.no_claude)
     if args.command == "probe":
@@ -198,6 +228,8 @@ def main(argv=None) -> int:
             print(f"today   : {store.key_total(date.today()):,} keys, {clicks:,} clicks, {moves:,} trail points")
             sessions, messages = store.claude_totals()
             print(f"forest  : {sessions:,} trees (Claude sessions), {messages:,} messages saved")
+            if not messages:
+                print("          " + claude.explain())
             print(f"data    : {paths.db()}")
         elif args.command == "harvest":
             new = claude.harvest(store)

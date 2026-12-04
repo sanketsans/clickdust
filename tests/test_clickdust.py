@@ -548,3 +548,27 @@ def test_start_asks_macos_for_permission_when_it_is_missing(monkeypatch, capsys)
     asked.clear()
     assert cli.main(["start", "--no-keys", "--no-trail"]) == 0  # listening to nothing, so nothing to ask for
     assert not asked
+
+
+def test_older_claude_code_prompts_without_origin_are_counted():
+    from clickdust import claude
+    lines = [
+        json.dumps({"type": "user", "uuid": "a", "timestamp": "2026-01-01T10:00:00Z", "message": {"content": "hello there"}}),
+        json.dumps({"type": "user", "uuid": "b", "timestamp": "2026-01-01T10:01:00Z", "message": {"content": [{"type": "tool_result", "content": "x"}]}}),
+        json.dumps({"type": "user", "uuid": "c", "timestamp": "2026-01-01T10:02:00Z", "message": {"content": "[Request interrupted by user]"}}),
+        json.dumps({"type": "user", "uuid": "d", "timestamp": "2026-01-01T10:03:00Z", "message": {"content": "<command-name>/clear</command-name>"}}),
+    ]
+    assert [m[0] for m in claude.parse(lines, "s").messages] == ["a"]
+
+
+def test_bare_command_prints_the_guide(capsys):
+    assert cli.main([]) == 0
+    assert "clickdust start" in capsys.readouterr().out
+
+
+def test_empty_forest_explains_where_it_looked(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("CLICKDUST_HOME", str(tmp_path / "h"))
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "none"))
+    assert cli.main(["landscape"]) == 1
+    err = capsys.readouterr().err
+    assert "No Claude Code logs at" in err and "--demo" in err
