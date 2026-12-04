@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A forest each month</title>
+<!--HEAD-->
+</head>
+<body data-hemisphere="__HEMISPHERE__" data-trees="__TREES__">
+<header>
+  <span class="spacer"></span>
+  <div id="styles" role="group" aria-label="Scene">
+    <button type="button" data-v="auto" aria-pressed="true" title="Ink by day, dusk by night">Auto</button><button type="button" data-v="ink" aria-pressed="false">Ink</button><button type="button" data-v="dusk" aria-pressed="false">Dusk</button>
+  </div>
+  <button type="button" id="sound" aria-pressed="false">Sound: off</button>
+</header>
+<main id="stage">
+  <canvas id="art" width="1600" height="900" tabindex="0" aria-label="A forest with one tree for each session. Left and right arrows step through trees, dragging the sun or up and down change month, space plays the month, plus and minus zoom, escape closes."></canvas>
+  <div id="caption"><b id="title"></b><span id="hint"></span></div>
+  <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button><button type="button" id="zreset">Reset</button></div>
+  <details id="read"><summary>How to read this forest</summary><table id="legend"></table></details>
+  <aside id="history" hidden aria-label="Tree history">
+    <div class="row"><h2 id="hTitle"></h2><span id="hPlace"></span><button type="button" id="close">&#10005; Esc</button></div>
+    <div class="row"><button type="button" id="prev">&larr; Previous</button><button type="button" id="next">Next &rarr;</button><button type="button" id="regrow">&#9654; Grow this tree</button></div>
+    <p id="hOwl" hidden></p>
+    <div class="row" id="hHere"></div>
+    <canvas id="hChart" width="560" height="190" role="img" aria-label="Leaves for each message, in order"></canvas>
+    <table id="hFacts"></table>
+    <div class="row"><button type="button" id="publicView" aria-pressed="false">Show as website visitors see it</button></div>
+  </aside>
+</main>
+<footer>
+  <div class="row"><button type="button" id="play">&#9654; Play the month</button><input type="range" id="scrub" min="0" step="0.05" aria-label="Day of the month"><span id="date"></span></div>
+  <canvas id="strip" width="1600" height="130" aria-label="Every session of the month. Click a dot to open its tree."></canvas>
+</footer>
+<!--DATA-->
+</body>
+</html>

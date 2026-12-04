@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "clickdust"
+version = "0.4.0"
+description = "Your Claude Code sessions grow an ink forest: a tree each session, a forest each month. Local-first."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "sanketsans" }]
+requires-python = ">=3.9"
+keywords = ["claude-code", "keyboard", "mouse", "generative-art", "quantified-self", "data-art"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Topic :: Artistic Software",
+]
+dependencies = [
+  "pyobjc-framework-Quartz>=10; sys_platform == 'darwin'",
+  "pynput>=1.8; sys_platform != 'darwin'",
+  "screeninfo>=0.8; sys_platform != 'darwin'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/sanketsans/clickdust"
+Source = "https://github.com/sanketsans/clickdust"
+Issues = "https://github.com/sanketsans/clickdust/issues"
+
+[project.scripts]
+clickdust = "clickdust.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/clickdust"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "pyproject.toml"]
